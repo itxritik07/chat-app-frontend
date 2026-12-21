@@ -1,0 +1,6 @@
+@import "tailwindcss";
+
+/* temporary white theme */
+body {
+    @apply bg-white text-gray-900 antialiased;
+}
