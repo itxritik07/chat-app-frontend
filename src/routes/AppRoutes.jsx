@@ -3,6 +3,7 @@ import Login from "../pages/Login.jsx";
 import Register from "../pages/Register.jsx";
 import Home from "../pages/Home.jsx";
 import ProtectedRoute from "./ProtectedRoute.jsx";
+import Project from "../pages/Project.jsx";
 
 
 export const AppRoutes = createBrowserRouter([
@@ -21,5 +22,13 @@ export const AppRoutes = createBrowserRouter([
                 <Home />
             </ProtectedRoute>
         )
-    }
+    },
+    {
+        path: "/project",
+        element: (
+            <ProtectedRoute>
+                <Project />
+            </ProtectedRoute>
+        )
+    },
 ]);

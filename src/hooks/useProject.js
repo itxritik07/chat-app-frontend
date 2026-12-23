@@ -1,10 +1,16 @@
 import { useContext } from "react";
 import { ProjectContext } from "../context/ProjectContext.jsx";
-import { createProject, getAllProjects } from "../services/project.api.js";
+import {
+    createProject,
+    getAllProjects,
+    addUsersToProject,
+    getProjectById,
+    updateFileTree
+} from "../services/project.api.js";
 
 
 export const useProject = () => {
-    const { projects, setProjects, loading, setLoading } = useContext(ProjectContext);
+    const { projects, setProjects, loading, setLoading, project, setProject } = useContext(ProjectContext);
 
 
     // Create new project
@@ -48,10 +54,89 @@ export const useProject = () => {
     };
 
 
+    // Add users to project
+    const handleAddUsersToProject = async ({ projectId, users }) => {
+        setLoading(true);
+
+        try {
+            await addUsersToProject({ projectId, users });
+
+            const data = await getProjectById(projectId);
+
+            setProject(data.project);
+
+            setProjects((prev) => prev.map((item) =>
+                item._id === projectId ? data.project : item
+            ));
+
+            return data;
+        }
+        catch (error) {
+            console.log(`handleAddUsersToProject error: ${error}`);
+
+            throw error;
+        }
+        finally {
+            setLoading(false);
+        }
+    };
+
+
+    // Fetch project by ID
+    const fetchProjectById = async (projectId) => {
+        setLoading(true);
+        setProject(null);
+
+        try {
+            const data = await getProjectById(projectId);
+
+            setProject(data.project);
+
+            return data;
+        }
+        catch (error) {
+            console.log(`fetchProjectById error: ${error}`);
+
+            throw error;
+        }
+        finally {
+            setLoading(false);
+        }
+    };
+
+
+    // Update file tree
+    const handleUpdateFileTree = async ({ projectId, fileTree }) => {
+        setLoading(true);
+
+        try {
+            const data = await updateFileTree({
+                projectId,
+                fileTree
+            });
+
+            setProject((prev) => prev?._id === projectId ? { ...prev, fileTree: data.project.fileTree } : prev);
+
+            return data;
+        }
+        catch (error) {
+            console.log(`handleUpdateFileTree error: ${error}`);
+
+            throw error;
+        }
+        finally {
+            setLoading(false);
+        }
+    };
+
     return {
         projects,
+        project,
         loading,
         fetchProjects,
-        handleCreateProject
+        handleCreateProject,
+        handleAddUsersToProject,
+        fetchProjectById,
+        handleUpdateFileTree
     };
 };
