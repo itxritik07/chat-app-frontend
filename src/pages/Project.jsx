@@ -1,16 +1,28 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useLocation, useNavigate } from "react-router";
 import { useProject } from "../hooks/useProject.js";
 import { useUser } from "../hooks/useUser.js";
+import { initializeSocket, receiveMessage, sendMessage, disconnectSocket } from "../services/socket.js";
+import { useAuth } from "../hooks/useAuth.js";
 
 
 const Project = () => {
+    const [isSidePanelOpen, setIsSidePanelOpen] = useState(false);
+    const [isModalOpen, setIsModalOpen] = useState(false);
 
+    const [message, setMessage] = useState("");
+    const [messages, setMessages] = useState([]);
+    const [isConnected, setIsConnected] = useState(false);
+    const messageBox = useRef(null);
+
+    const [selectedUserIds, setSelectedUserIds] = useState([]);
+    const [currentFile, setCurrentFile] = useState(null);
+    const [openFiles, setOpenFiles] = useState([]);
+    const [error, setError] = useState("");
+    const [projectError, setProjectError] = useState("");
+    const { user } = useAuth();
     const location = useLocation();
     const navigate = useNavigate();
-
-    const projectId = location.state?.project?._id;
-
 
     const {
         project,
@@ -19,26 +31,13 @@ const Project = () => {
         handleAddUsersToProject
     } = useProject();
 
-
     const {
         users,
         loading: usersLoading,
         fetchUsers
     } = useUser();
 
-
-    const [isSidePanelOpen, setIsSidePanelOpen] = useState(false);
-    const [isModalOpen, setIsModalOpen] = useState(false);
-
-    const [message, setMessage] = useState("");
-    const [selectedUserIds, setSelectedUserIds] = useState([]);
-
-    const [currentFile, setCurrentFile] = useState(null);
-    const [openFiles, setOpenFiles] = useState([]);
-
-    const [error, setError] = useState("");
-    const [projectError, setProjectError] = useState("");
-
+    const projectId = location.state?.project?._id;
 
     // Use the currently opened project's data
     const currentProject = project?._id === projectId ? project : null;
@@ -46,28 +45,10 @@ const Project = () => {
     const collaborators = currentProject?.users || [];
     const fileTree = currentProject?.fileTree || {};
 
-
     // Exclude existing collaborators
     const availableUsers = users.filter(user =>
         !collaborators.some(member => member._id === user._id)
     );
-
-
-    // Temporary messages - Socket.IO will be implemented later
-    const messages = [
-        {
-            _id: "1",
-            sender: "user1@example.com",
-            message: "Hello! Let's build a project.",
-            isOwnMessage: false
-        },
-        {
-            _id: "2",
-            sender: "user2@example.com",
-            message: "Sure! Let's get started.",
-            isOwnMessage: true
-        }
-    ];
 
 
     // Fetch project details
@@ -97,6 +78,87 @@ const Project = () => {
         loadProject();
 
     }, [projectId]);
+
+
+    // Initialize Socket.IO and receive messages
+    useEffect(() => {
+        if (!projectId) {
+            return;
+        }
+
+        setMessages([]);
+        setMessage("");
+        setIsConnected(false);
+
+        // Socket connected
+        const socket = initializeSocket(projectId);
+        socket.on("connect", () => {
+            setIsConnected(true);
+            console.log("Socket connected:", socket.id);
+        });
+
+        // Socket connection error
+        socket.on("connect_error", (error) => {
+            setIsConnected(false);
+            console.log("Socket connection error:", error.message);
+        });
+
+        // Receive incoming messages
+        receiveMessage("project-message", (data) => {
+            setMessages(prev => [...prev, data]);
+        });
+
+        // Socket disconnected
+        socket.on("disconnect", () => {
+            setIsConnected(false);
+            console.log("Socket disconnected");
+        });
+
+        // Cleanup socket connection
+        return () => {
+            socket.removeAllListeners();
+            disconnectSocket();
+        };
+    }, [projectId]);
+
+
+    // Automatically scroll to the latest message
+    useEffect(() => {
+        if (messageBox.current) {
+            messageBox.current.scrollTop = messageBox.current.scrollHeight;
+        }
+    }, [messages, currentProject]);
+
+
+    // Send message
+    const handleSendMessage = (e) => {
+        e.preventDefault();
+
+        if (!message.trim() || !isConnected || !user) {
+            return;
+        }
+
+        const messageData = {
+            message: message.trim(),
+            sender: {
+                _id: user._id || user.id,
+                username: user.username,
+                email: user.email
+            },
+            createdAt: new Date().toISOString()
+        };
+
+        // Send message to backend
+        sendMessage("project-message", {
+            message: messageData.message
+        });
+
+        // Display our own messag
+        setMessages(prev => [...prev, messageData]);
+
+        // Clear input field
+        setMessage("");
+    };
 
 
     // Open Add Collaborators modal and fetch users
@@ -247,34 +309,57 @@ const Project = () => {
 
 
                     {/* Messages */}
-                    <div className="flex flex-1 flex-col gap-2 overflow-auto p-2">
+                    <div
+                        ref={messageBox}
+                        className="flex flex-1 flex-col gap-2 overflow-auto p-2"
+                    >
 
-                        {messages.map((msg) => (
+                        {messages.length === 0 && (
+                            <p className="mt-4 text-center text-sm text-slate-500">
+                                No messages yet. Start a conversation!
+                            </p>
+                        )}
 
+
+                        {messages.map((msg, index) => (
                             <div
-                                key={msg._id}
-                                className={`flex w-fit max-w-72 flex-col rounded-md bg-slate-50 p-2 ${
-                                    msg.isOwnMessage ? "ml-auto" : ""
-                                }`}
+                                key={index}
+                                className={`flex w-fit max-w-72 flex-col rounded-md bg-slate-50 p-2 
+                                    ${msg.sender._id === (user?._id || user?.id)
+                                        ? "ml-auto"
+                                        : ""
+                                    }
+                                `}
                             >
 
                                 <small className="text-xs opacity-65">
-                                    {msg.sender}
+                                    {msg.sender.email}
                                 </small>
 
-                                <p className="text-sm">
+                                <p className="whitespace-pre-wrap break-all text-sm">
                                     {msg.message}
                                 </p>
 
                             </div>
-
                         ))}
-
                     </div>
 
 
+                    {/* Connection Status */}
+                    {!isConnected && (
+
+                        <p className="bg-slate-200 p-2 text-center text-xs text-slate-600">
+                            Socket disconnected
+                        </p>
+
+                    )}
+
+
                     {/* Message Input */}
-                    <div className="flex w-full">
+                    <form
+                        onSubmit={handleSendMessage}
+                        className="flex w-full"
+                    >
 
                         <input
                             type="text"
@@ -285,25 +370,24 @@ const Project = () => {
                         />
 
                         <button
-                            type="button"
-                            disabled
-                            className="bg-slate-950 px-5 text-white disabled:cursor-not-allowed"
+                            type="submit"
+                            disabled={!message.trim() || !isConnected}
+                            className="bg-slate-950 px-5 text-white cursor-pointer disabled:cursor-not-allowed disabled:opacity-50"
                         >
                             Send
                         </button>
 
-                    </div>
+                    </form>
 
                 </div>
 
 
                 {/* Collaborators Side Panel */}
                 <div
-                    className={`absolute inset-0 z-20 flex h-full w-full flex-col gap-2 bg-slate-50 transition-transform duration-300 ${
-                        isSidePanelOpen
-                            ? "translate-x-0"
-                            : "-translate-x-full invisible"
-                    }`}
+                    className={`absolute inset-0 z-20 flex h-full w-full flex-col gap-2 bg-slate-50 transition-transform duration-300 ${isSidePanelOpen
+                        ? "translate-x-0"
+                        : "-translate-x-full invisible"
+                        }`}
                 >
 
                     <header className="flex items-center justify-between bg-slate-200 p-2 px-4">
@@ -390,11 +474,10 @@ const Project = () => {
                             <button
                                 key={file}
                                 onClick={() => handleOpenFile(file)}
-                                className={`flex w-full cursor-pointer items-center gap-2 p-2 px-4 text-left ${
-                                    currentFile === file
-                                        ? "bg-slate-400"
-                                        : "bg-slate-300 hover:bg-slate-400"
-                                }`}
+                                className={`flex w-full cursor-pointer items-center gap-2 p-2 px-4 text-left ${currentFile === file
+                                    ? "bg-slate-400"
+                                    : "bg-slate-300 hover:bg-slate-400"
+                                    }`}
                             >
 
                                 <p className="text-lg font-semibold">
@@ -427,11 +510,10 @@ const Project = () => {
                                 <button
                                     key={file}
                                     onClick={() => setCurrentFile(file)}
-                                    className={`flex w-fit shrink-0 cursor-pointer items-center gap-2 border-r border-slate-400 p-2 px-4 ${
-                                        currentFile === file
-                                            ? "bg-slate-400"
-                                            : "bg-slate-300"
-                                    }`}
+                                    className={`flex w-fit shrink-0 cursor-pointer items-center gap-2 border-r border-slate-400 p-2 px-4 ${currentFile === file
+                                        ? "bg-slate-400"
+                                        : "bg-slate-300"
+                                        }`}
                                 >
 
                                     <p className="font-semibold">
@@ -586,11 +668,10 @@ const Project = () => {
                                         key={user._id}
                                         onClick={() => handleUserClick(user._id)}
                                         disabled={projectLoading}
-                                        className={`flex w-full cursor-pointer items-center gap-3 rounded-md p-2 text-left hover:bg-slate-200 ${
-                                            selectedUserIds.includes(user._id)
-                                                ? "bg-slate-200"
-                                                : ""
-                                        }`}
+                                        className={`flex w-full cursor-pointer items-center gap-3 rounded-md p-2 text-left hover:bg-slate-200 ${selectedUserIds.includes(user._id)
+                                            ? "bg-slate-200"
+                                            : ""
+                                            }`}
                                     >
 
                                         <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-slate-600 font-semibold text-white">
