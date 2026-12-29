@@ -24,7 +24,7 @@ export const AppRoutes = createBrowserRouter([
         )
     },
     {
-        path: "/project",
+        path: "/project/:projectId",
         element: (
             <ProtectedRoute>
                 <Project />

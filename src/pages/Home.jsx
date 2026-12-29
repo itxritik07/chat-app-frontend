@@ -1,15 +1,16 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router";
 import { useProject } from "../hooks/useProject.js";
+import { useAuth } from "../hooks/useAuth.js";
 
 
 const Home = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [projectName, setProjectName] = useState("");
   const [error, setError] = useState("");
-
   const navigate = useNavigate();
   const { projects, loading, fetchProjects, handleCreateProject } = useProject();
+  const { user, handleLogout } = useAuth();
 
 
   // Fetch projects when Home page loads
@@ -47,23 +48,44 @@ const Home = () => {
   };
 
 
+  const logoutUser = async () => {
+    try {
+      await handleLogout();
+
+      navigate("/login", { replace: true });
+    }
+    catch (error) {
+      setError(
+        error.response?.data?.message ||
+        "Failed to logout"
+      );
+    }
+  };
+
   return (
     <main className="min-h-screen bg-white p-4 sm:p-6 lg:p-8">
 
       {/* Heading */}
-      <div className="mb-8">
+      <div className="flex items-center justify-between gap-4">
 
         <h1 className="text-2xl font-bold text-blue-600">
           ChatApp
         </h1>
 
-        <h2 className="mt-6 text-2xl font-semibold text-gray-900">
-          Projects
-        </h2>
+        <div className="flex items-center gap-4">
 
-        <p className="mt-1 text-sm text-gray-500">
-          Create and manage your projects.
-        </p>
+          <span className="text-sm text-gray-600">
+            {user?.username}
+          </span>
+
+          <button
+            onClick={logoutUser}
+            className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium hover:bg-gray-100 cursor-pointer"
+          >
+            Logout
+          </button>
+
+        </div>
 
       </div>
 
@@ -92,9 +114,7 @@ const Home = () => {
           <button
             className="flex min-h-28 w-full sm:w-56 flex-col items-start justify-center gap-3 rounded-xl border border-gray-200 bg-white p-4 text-left shadow-sm transition hover:border-blue-300 hover:bg-gray-50 cursor-pointer"
             key={project._id}
-            onClick={() => navigate("/project", {
-              state: { project }
-            })}
+            onClick={() => navigate(`/project/${project._id}`)}
           >
 
             <h2 className="font-semibold text-gray-900 break-all">

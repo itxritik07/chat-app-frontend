@@ -10,7 +10,14 @@ import {
 
 
 export const useProject = () => {
-    const { projects, setProjects, loading, setLoading, project, setProject } = useContext(ProjectContext);
+    const {
+        projects,
+        setProjects,
+        loading,
+        setLoading,
+        project,
+        setProject
+    } = useContext(ProjectContext);
 
 
     // Create new project
@@ -132,6 +139,7 @@ export const useProject = () => {
     return {
         projects,
         project,
+        setProject,
         loading,
         fetchProjects,
         handleCreateProject,
@@ -139,4 +147,4 @@ export const useProject = () => {
         fetchProjectById,
         handleUpdateFileTree
     };
-};
+};  
