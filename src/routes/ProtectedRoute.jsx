@@ -7,8 +7,8 @@ const ProtectedRoute = ({ children }) => {
 
     if (loading) {
         return (
-            <main className="min-h-screen flex items-center justify-center bg-white">
-                <h1 className="text-lg font-medium text-blue-600 animate-pulse">
+            <main className="min-h-screen flex items-center justify-center bg-slate-950">
+                <h1 className="flex items-center gap-3 text-sm font-medium text-emerald-400"><span className="loading loading-spinner loading-sm" aria-hidden="true" />
                     Loading...
                 </h1>
             </main>

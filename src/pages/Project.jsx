@@ -1,3 +1,4 @@
+// Emerald Night: solid surfaces and emerald accents.
 import { Group, Panel, Separator } from "react-resizable-panels";
 import { useState, useEffect, useRef } from "react";
 import { useParams, useNavigate } from "react-router";
@@ -269,15 +270,15 @@ const Project = () => {
     // Project error
     if (projectError) {
         return (
-            <main className="flex min-h-screen flex-col items-center justify-center gap-4 bg-slate-50">
+            <main className="flex min-h-screen flex-col items-center justify-center gap-4 bg-base-100">
 
-                <p className="text-sm text-red-600">
+                <p className="text-sm text-red-400">
                     {projectError}
                 </p>
 
                 <button
                     onClick={() => navigate("/")}
-                    className="rounded-md bg-slate-900 px-4 py-2 text-white cursor-pointer"
+                    className="btn btn-primary btn-sm"
                 >
                     Back to Home
                 </button>
@@ -290,9 +291,9 @@ const Project = () => {
     // Loading project
     if (!currentProject) {
         return (
-            <main className="flex min-h-screen items-center justify-center bg-slate-50">
+            <main className="flex min-h-screen items-center justify-center bg-base-100">
 
-                <p className="text-slate-600">
+                <p className="text-slate-400">
                     Loading project...
                 </p>
 
@@ -309,15 +310,15 @@ const Project = () => {
             <Group orientation="horizontal">
             <Panel id="chat" defaultSize="25%" minSize="15%">
             {/* LEFT SECTION - CHAT */}
-            <section className="relative flex h-full min-w-0 flex-col bg-slate-300">
+            <section className="relative flex h-full min-w-0 flex-col bg-[#0c151d]">
 
 
                 {/* Chat Header */}
-                <header className="flex flex-wrap items-center justify-between gap-2 bg-slate-100 p-3">
+                <header className="flex flex-wrap items-center justify-between gap-2 bg-neutral p-3">
                     {isOwner && (
                         <button
                             onClick={openCollaboratorModal}
-                            className="rounded border border-slate-300 px-2 py-1 text-sm"
+                            className="btn btn-outline btn-sm"
                         >
                             + Add collaborator
                         </button>
@@ -325,7 +326,7 @@ const Project = () => {
 
                     <button
                         onClick={() => setIsSidePanelOpen(true)}
-                        className="rounded px-2 py-1 text-sm hover:bg-slate-200"
+                        className="btn btn-neutral btn-sm"
                     >
                         Collaborators ({collaborators.length})
                     </button>
@@ -334,7 +335,7 @@ const Project = () => {
                         <button
                             onClick={() => isSelecting ? cancelSelection() : setIsSelecting(true)}
                             disabled={deleting || (!isSelecting && !messages.length)}
-                            className="rounded border border-slate-300 px-2 py-1 text-sm disabled:opacity-50"
+                            className="btn btn-outline btn-sm"
                         >
                             {isSelecting ? "Cancel" : "Select chats"}
                         </button>
@@ -342,7 +343,7 @@ const Project = () => {
                 </header>
 
                 {isOwner && isSelecting && (
-                    <div className="flex items-center justify-between gap-2 bg-white p-2 text-sm">
+                    <div className="flex items-center justify-between gap-2 bg-base-100 p-2 text-sm">
                         <label className="flex items-center gap-2">
                             <input
                                 type="checkbox"
@@ -358,7 +359,7 @@ const Project = () => {
                         <button
                             onClick={handleDeleteChats}
                             disabled={!selectedIds.length || deleting || !isConnected}
-                            className="rounded bg-red-600 px-3 py-1 text-white disabled:opacity-50"
+                            className="btn btn-error btn-sm"
                         >
                             {deleting ? "Deleting..." : `Delete (${selectedIds.length})`}
                         </button>
@@ -376,11 +377,11 @@ const Project = () => {
                     >
 
                         {historyLoading && (
-                            <p className="text-center text-sm text-slate-500">Loading chats...</p>
+                            <p className="text-center text-sm text-slate-400">Loading chats...</p>
                         )}
 
                         {!historyLoading && messages.length === 0 && (
-                            <p className="mt-4 text-center text-sm text-slate-500">
+                            <p className="mt-4 text-center text-sm text-slate-400">
                                 No messages yet. Start a conversation!
                             </p>
                         )}
@@ -400,19 +401,19 @@ const Project = () => {
                                     />
                                 )}
                                 <div
-                                    className={`flex w-fit max-w-72 flex-col rounded-md bg-slate-50 p-2 
-                                        ${msg.sender._id === (user?._id || user?.id) ? "ml-auto" : ""}
+                                    className={`flex w-fit max-w-[90%] flex-col rounded-md p-2 min-w-0 
+                                        ${msg.sender._id === (user?._id || user?.id) ? "ml-auto bg-emerald-900" : "bg-neutral"}
                                     `}
                                 >
 
-                                    <small className="text-xs opacity-65">
+                                    <small className="text-xs text-emerald-300">
                                         {msg.sender._id === "ai" ? "Gemini AI" : msg.sender.email}
                                     </small>
 
 
                                     {msg.sender._id === "ai" ? (
 
-                                        <div className="mt-1 overflow-auto rounded-md bg-slate-950 p-3 text-sm text-white">
+                                        <div className="mt-1 overflow-auto rounded-md bg-slate-950 p-3 text-sm text-white chatapp-markdown">
 
                                             <Markdown
                                                 rehypePlugins={[rehypeHighlight]}
@@ -439,13 +440,13 @@ const Project = () => {
                     </div>
 
                     {chatError && (
-                        <p className="bg-red-50 p-2 text-sm text-red-700">{chatError}</p>
+                        <p className="bg-red-950 p-2 text-sm text-red-300">{chatError}</p>
                     )}
 
                     {/* Connection Status */}
                     {!isConnected && !historyLoading && (
 
-                        <p className="bg-slate-200 p-2 text-center text-xs text-slate-600">
+                        <p className="bg-neutral p-2 text-center text-xs text-slate-400">
                             Socket disconnected
                         </p>
 
@@ -456,9 +457,9 @@ const Project = () => {
                     {/* Chat composer: Enter sends, Shift + Enter adds a new line. */}
                     <form
                         onSubmit={handleSendMessage}
-                        className="flex w-full shrink-0 items-end gap-2 border-t border-slate-200 bg-slate-100 p-2"
+                        className="flex w-full shrink-0 items-end gap-2 border-t border-[#29443e] bg-neutral p-2"
                     >
-                        <div className="min-w-0 flex-1 rounded-2xl border border-slate-200 bg-white px-3 py-1 focus-within:border-slate-400">
+                        <div className="min-w-0 flex-1 rounded-2xl border border-[#29443e] bg-base-100 px-3 py-1 focus-within:border-emerald-500">
                             <textarea
                                 ref={messageInput}
                                 rows={1}
@@ -482,7 +483,7 @@ const Project = () => {
                             type="submit"
                             aria-label="Send message"
                             disabled={!message.trim() || !isConnected || sending}
-                            className="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full bg-slate-950 text-white transition hover:bg-slate-700 disabled:cursor-not-allowed disabled:opacity-40"
+                            className="btn btn-primary btn-sm btn-circle h-10 w-10 shrink-0 rounded-full"
                         >
                             {sending ? "..." : (
                                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5" aria-hidden="true">
@@ -498,12 +499,12 @@ const Project = () => {
 
                 {/* Collaborators Side Panel */}
                 <div
-                    className={`absolute inset-0 z-20 flex h-full w-full flex-col gap-2 bg-slate-50 transition-transform duration-300 
+                    className={`absolute inset-0 z-20 flex h-full w-full flex-col gap-2 bg-base-100 transition-transform duration-300 
                         ${isSidePanelOpen ? "translate-x-0" : "-translate-x-full invisible"}
                     `}
                 >
 
-                    <header className="flex items-center justify-between bg-slate-200 p-2 px-4">
+                    <header className="flex items-center justify-between bg-neutral p-2 px-4">
 
                         <h1 className="text-lg font-semibold">
                             Collaborators ({collaborators.length})
@@ -526,10 +527,10 @@ const Project = () => {
 
                             <div
                                 key={user._id}
-                                className="flex items-center gap-3 p-2 hover:bg-slate-200"
+                                className="flex items-center gap-3 p-2 hover:bg-neutral"
                             >
 
-                                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-slate-600 font-semibold text-white">
+                                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-emerald-800 font-semibold text-white">
                                     {user.username?.charAt(0).toUpperCase()}
                                 </div>
 
@@ -538,11 +539,11 @@ const Project = () => {
                                     <h2 className="font-semibold">
                                         {user.username}
                                         {String(user._id) === String(currentProject.owner) && (
-                                            <span className="ml-2 text-xs text-blue-600">Owner</span>
+                                            <span className="ml-2 text-xs text-emerald-400">Owner</span>
                                         )}
                                     </h2>
 
-                                    <p className="text-sm text-slate-600">
+                                    <p className="text-sm text-slate-400">
                                         {user.email}
                                     </p>
 
@@ -561,7 +562,7 @@ const Project = () => {
 
 
             </Panel>
-            <Separator className="w-1 bg-slate-300 hover:bg-blue-500" />
+            <Separator className="w-1 bg-[#29443e] hover:bg-emerald-500" />
             <Panel id="workspace" minSize="45%">
             {/* RIGHT SECTION - PROJECT WORKSPACE */}
             <ProjectWorkspace
@@ -586,7 +587,7 @@ const Project = () => {
 
                 <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
 
-                    <div className="relative w-96 max-w-full rounded-md bg-white p-4">
+                    <div className="relative w-96 max-w-full rounded-md border border-[#29443e] bg-base-100 p-4">
 
 
                         {/* Modal Header */}
@@ -609,7 +610,7 @@ const Project = () => {
 
                         {/* Error Message */}
                         {error && (
-                            <p className="mb-4 rounded-md bg-red-50 p-3 text-sm text-red-600">
+                            <p className="mb-4 rounded-md bg-red-950 p-3 text-sm text-red-400">
                                 {error}
                             </p>
                         )}
@@ -617,7 +618,7 @@ const Project = () => {
 
                         {/* Loading Users */}
                         {usersLoading && (
-                            <p className="mb-6 text-center text-sm text-slate-500">
+                            <p className="mb-6 text-center text-sm text-slate-400">
                                 Loading users...
                             </p>
                         )}
@@ -625,7 +626,7 @@ const Project = () => {
 
                         {/* No Available Users */}
                         {!usersLoading && !error && availableUsers.length === 0 && (
-                            <p className="mb-6 text-center text-sm text-slate-500">
+                            <p className="mb-6 text-center text-sm text-slate-400">
                                 No users available to add
                             </p>
                         )}
@@ -642,12 +643,12 @@ const Project = () => {
                                         key={user._id}
                                         onClick={() => handleUserClick(user._id)}
                                         disabled={projectLoading}
-                                        className={`flex w-full cursor-pointer items-center gap-3 rounded-md p-2 text-left hover:bg-slate-200 
-                                            ${selectedUserIds.includes(user._id) ? "bg-slate-200" : ""}
+                                        className={`flex w-full cursor-pointer items-center gap-3 rounded-md p-2 text-left hover:bg-neutral 
+                                            ${selectedUserIds.includes(user._id) ? "bg-emerald-900" : ""}
                                         `}
                                     >
 
-                                        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-slate-600 font-semibold text-white">
+                                        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-emerald-800 font-semibold text-white">
                                             {user.username?.charAt(0).toUpperCase()}
                                         </div>
 
@@ -657,14 +658,14 @@ const Project = () => {
                                                 {user.username}
                                             </h2>
 
-                                            <p className="text-sm text-slate-600">
+                                            <p className="text-sm text-slate-400">
                                                 {user.email}
                                             </p>
 
                                         </div>
 
                                         {selectedUserIds.includes(user._id) && (
-                                            <span className="font-semibold text-blue-600">
+                                            <span className="font-semibold text-emerald-400">
                                                 ✓
                                             </span>
                                         )}
@@ -689,7 +690,7 @@ const Project = () => {
                                     usersLoading ||
                                     selectedUserIds.length === 0
                                 }
-                                className="rounded-md bg-blue-600 px-4 py-2 text-white cursor-pointer disabled:cursor-not-allowed disabled:opacity-50"
+                                className="btn btn-primary btn-sm"
                             >
                                 {projectLoading
                                     ? "Adding..."

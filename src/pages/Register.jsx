@@ -1,3 +1,4 @@
+// Emerald Night: solid surfaces and emerald accents.
 import { useState } from "react";
 import { useNavigate, Link } from "react-router";
 import { useAuth } from "../hooks/useAuth.js";
@@ -33,22 +34,22 @@ const Register = () => {
 
 
   return (
-    <main className="min-h-screen flex items-center justify-center bg-gray-50 px-4 py-10">
+    <main className="min-h-screen flex items-center justify-center px-4 py-10">
 
       <div className="w-full max-w-md">
 
         {/* Heading */}
         <div className="text-center mb-8">
 
-          <h1 className="text-3xl font-bold text-blue-600">
+          <h1 className="text-3xl font-bold text-emerald-400">
             ChatApp
           </h1>
 
-          <h2 className="text-2xl font-semibold text-gray-900 mt-4">
+          <h2 className="text-2xl font-semibold text-slate-100 mt-4">
             Create account
           </h2>
 
-          <p className="text-sm text-gray-500 mt-2">
+          <p className="text-sm text-slate-400 mt-2">
             Join ChatApp and start connecting
           </p>
 
@@ -56,7 +57,7 @@ const Register = () => {
 
 
         {/* Register Container */}
-        <div className="rounded-2xl border border-gray-200 bg-white p-6 sm:p-8 shadow-sm">
+        <div className="rounded-2xl border border-[#29443e] bg-base-100 p-6 sm:p-8 shadow-sm">
 
           <form onSubmit={handleSubmit} className="space-y-5">
 
@@ -64,7 +65,7 @@ const Register = () => {
             {error && (
               <div
                 role="alert"
-                className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-600"
+                className="rounded-lg border border-red-800 bg-red-950 px-4 py-3 text-sm text-red-400"
               >
                 {error}
               </div>
@@ -74,12 +75,12 @@ const Register = () => {
             {/* Username */}
             <div className="flex flex-col gap-2">
 
-              <label htmlFor="username" className="text-sm font-medium text-gray-700">
+              <label htmlFor="username" className="text-sm font-medium text-slate-300">
                 Username
               </label>
 
               <input
-                className="w-full rounded-lg border border-gray-300 px-4 py-3 text-sm text-gray-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                className="input input-bordered w-full"
                 type="text"
                 id="username"
                 name="username"
@@ -96,12 +97,12 @@ const Register = () => {
             {/* Email */}
             <div className="flex flex-col gap-2">
 
-              <label htmlFor="email" className="text-sm font-medium text-gray-700">
+              <label htmlFor="email" className="text-sm font-medium text-slate-300">
                 Email
               </label>
 
               <input
-                className="w-full rounded-lg border border-gray-300 px-4 py-3 text-sm text-gray-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                className="input input-bordered w-full"
                 type="email"
                 id="email"
                 name="email"
@@ -118,14 +119,14 @@ const Register = () => {
             {/* Password */}
             <div className="flex flex-col gap-2">
 
-              <label htmlFor="password" className="text-sm font-medium text-gray-700">
+              <label htmlFor="password" className="text-sm font-medium text-slate-300">
                 Password
               </label>
 
               <div className="relative">
 
                 <input
-                  className="w-full rounded-lg border border-gray-300 py-3 pl-4 pr-12 text-sm text-gray-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                  className="input input-bordered w-full pl-4 pr-12"
                   type={showPassword ? "text" : "password"}
                   id="password"
                   name="password"
@@ -138,7 +139,7 @@ const Register = () => {
 
                 <button
                   type="button"
-                  className="absolute inset-y-0 right-0 flex w-12 items-center justify-center text-gray-500 hover:text-blue-600 cursor-pointer"
+                  className="absolute inset-y-0 right-0 flex w-12 items-center justify-center text-slate-400 hover:text-emerald-400 cursor-pointer"
                   onClick={() => setShowPassword(!showPassword)}
                   aria-label={showPassword ? "Hide password" : "Show password"}
                 >
@@ -172,7 +173,7 @@ const Register = () => {
             <button
               type="submit"
               disabled={loading}
-              className="w-full rounded-lg bg-blue-600 py-3 text-sm font-semibold text-white hover:bg-blue-700 transition cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
+              className="btn btn-primary   w-full"
             >
               {loading ? "Please wait..." : "Register"}
             </button>
@@ -181,14 +182,14 @@ const Register = () => {
 
 
           {/* Login Link */}
-          <div className="border-t border-gray-200 mt-6 pt-6">
+          <div className="border-t border-[#29443e] mt-6 pt-6">
 
-            <p className="text-center text-sm text-gray-500">
+            <p className="text-center text-sm text-slate-400">
               Already have an account?{" "}
 
               <Link
                 to="/login"
-                className="font-semibold text-blue-600 hover:underline"
+                className="font-semibold text-emerald-400 hover:underline"
               >
                 Login
               </Link>

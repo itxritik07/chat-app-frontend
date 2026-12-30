@@ -1,8 +1,11 @@
+// Emerald Night: solid surfaces and emerald accents.
 import SimpleCodeEditor from "react-simple-code-editor";
 import hljs from "highlight.js";
 import "highlight.js/styles/nord.css";
 
+
 const Editor = SimpleCodeEditor.default || SimpleCodeEditor;
+
 
 const languages = {
     js: "javascript",
@@ -21,21 +24,24 @@ const languages = {
     yaml: "yaml"
 };
 
+
 const CodeEditor = ({ fileName, code, onChange, disabled }) => {
+
     const extension = fileName.split(".").pop().toLowerCase();
     const language = languages[extension] || "plaintext";
+
 
     // One number for each logical line, including empty lines.
     const lines = code.split("\n");
 
     return (
-        <div className="min-h-0 min-w-0 flex-1 overflow-auto bg-[#2e3440]">
+        <div className="min-h-0 min-w-0 flex-1 overflow-auto bg-[#101c1b]">
 
             {/* Share the same scroll area so numbers stay aligned with code. */}
             <div
                 className="flex min-h-full min-w-full w-max"
                 style={{
-                    fontFamily: "monospace",
+                    fontFamily: "JetBrains Mono, Consolas, monospace",
                     fontSize: 13,
                     lineHeight: 1.6
                 }}
@@ -43,7 +49,7 @@ const CodeEditor = ({ fileName, code, onChange, disabled }) => {
                 {/* Line number gutter */}
                 <div
                     aria-hidden="true"
-                    className="sticky left-0 z-10 shrink-0 select-none border-r border-[#434c5e] bg-[#292f3b] px-3 py-4 text-right text-[#7b879e]"
+                    className="sticky left-0 z-10 shrink-0 select-none border-r border-[#29443e] bg-[#0b1716] px-3 py-4 text-right text-[#8ca49e]"
                     style={{ minWidth: 44 }}
                 >
                     {lines.map((_, index) => (
@@ -64,15 +70,15 @@ const CodeEditor = ({ fileName, code, onChange, disabled }) => {
                     className="chatapp-code-editor flex-1"
                     textareaClassName="outline-none"
                     style={{
-                        fontFamily: "monospace",
+                        fontFamily: "JetBrains Mono, Consolas, monospace",
                         fontSize: 13,
                         lineHeight: 1.6,
-                        backgroundColor: "#2e3440",
-                        color: "#eceff4"
+                        backgroundColor: "#101c1b",
+                        color: "#e2e8f0"
                     }}
                 />
             </div>
-                    
+
             <style>
                 {`
                     /* Disable wrapping so each code line matches one number. */

@@ -1,6 +1,140 @@
 @import "tailwindcss";
 
-/* temporary white theme */
+@plugin "daisyui" {
+    themes: false;
+}
+
+/* One shared, solid-surface theme for all DaisyUI components. */
+@plugin "daisyui/theme" {
+    name: "emerald-night";
+    default: true;
+    prefersdark: true;
+    color-scheme: dark;
+    --color-base-100: #0d1c21;
+    --color-base-200: #0b1716;
+    --color-base-300: #29443e;
+    --color-base-content: #e2e8f0;
+    --color-primary: #047857;
+    --color-primary-content: #ffffff;
+    --color-secondary: #164e63;
+    --color-secondary-content: #ffffff;
+    --color-accent: #34d399;
+    --color-accent-content: #022c22;
+    --color-neutral: #17252a;
+    --color-neutral-content: #e2e8f0;
+    --color-info: #7dd3fc;
+    --color-info-content: #082f49;
+    --color-success: #6ee7b7;
+    --color-success-content: #022c22;
+    --color-warning: #fcd34d;
+    --color-warning-content: #422006;
+    --color-error: #fca5a5;
+    --color-error-content: #450a0a;
+    --radius-selector: .375rem;
+    --radius-field: .375rem;
+    --radius-box: .625rem;
+    --size-selector: .25rem;
+    --size-field: .25rem;
+    --border: 1px;
+    --depth: 0;
+    --noise: 0;
+}
+
+
+/* Emerald Night — solid surfaces, no glass effects. */
 body {
-    @apply bg-white text-gray-900 antialiased;
+    @apply min-h-screen bg-linear-to-br from-slate-950 via-emerald-950 to-teal-950 text-white antialiased;
+    color-scheme: dark;
+}
+
+* {
+    scrollbar-width: thin;
+    scrollbar-color: #334155 #020617;
+}
+
+::selection {
+    background: #065f46;
+    color: #f1f5f9;
+}
+
+button:not(:disabled) {
+    cursor: pointer;
+}
+
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible {
+    outline: 2px solid #34d399;
+    outline-offset: 2px;
+}
+
+input::placeholder,
+textarea::placeholder {
+    color: #94a3b8;
+}
+
+/* Markdown responses retain readable spacing and scrollable code. */
+.chatapp-markdown {
+    overflow-wrap: anywhere;
+}
+
+.chatapp-markdown p+p {
+    margin-top: .75rem;
+}
+
+.chatapp-markdown pre {
+    overflow-x: auto;
+    padding: .75rem;
+    background: #101c1b;
+    border-radius: .375rem;
+    margin-block: .75rem;
+}
+
+.chatapp-markdown ul {
+    list-style: disc;
+    padding-left: 1.25rem;
+}
+
+.chatapp-markdown ol {
+    list-style: decimal;
+    padding-left: 1.25rem;
+}
+
+.chatapp-markdown a {
+    color: #6ee7b7;
+    text-decoration: underline;
+}
+
+.chatapp-markdown h1,
+.chatapp-markdown h2,
+.chatapp-markdown h3 {
+    color: #a7f3d0;
+    font-weight: 600;
+    margin-block: .75rem .375rem;
+}
+
+/* Local fonts with safe fallbacks; no external font requests. */
+body {
+    font-family: Inter, system-ui, sans-serif;
+}
+
+.btn {
+    transition: background-color 150ms, border-color 150ms;
+}
+
+.btn-outline {
+    border-color: #29443e;
+}
+
+.input,
+.textarea {
+    background: #071115;
+    border-color: #29443e;
+}
+
+.chatapp-markdown :not(pre)>code {
+    background: #17382e;
+    color: #a7f3d0;
+    padding: .1em .3em;
+    border-radius: .25rem;
 }
