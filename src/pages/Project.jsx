@@ -1,3 +1,4 @@
+import { Group, Panel, Separator } from "react-resizable-panels";
 import { useState, useEffect, useRef } from "react";
 import { useParams, useNavigate } from "react-router";
 import { useProject } from "../hooks/useProject.js";
@@ -20,6 +21,8 @@ const Project = () => {
     const [sending, setSending] = useState(false);
     const [deleting, setDeleting] = useState(false);
     const messageBox = useRef(null);
+    const messageInput = useRef(null);
+
 
     const [selectedUserIds, setSelectedUserIds] = useState([]);
     const [error, setError] = useState("");
@@ -47,6 +50,22 @@ const Project = () => {
 
     // Use the currently opened project's data
     const currentProject = project?._id === projectId ? project : null;
+
+    // Grow the composer as the message wraps, up to 120px.
+    useEffect(() => {
+        const input = messageInput.current;
+        if (!input) return;
+
+        const resize = () => {
+            input.style.height = "auto";
+            input.style.height = `${Math.min(input.scrollHeight, 120)}px`;
+        };
+
+        resize();
+        const observer = new ResizeObserver(resize);
+        observer.observe(input.parentElement);
+        return () => observer.disconnect();
+    }, [message, !!currentProject]);
 
     const collaborators = currentProject?.users || [];
     const fileTree = currentProject?.fileTree || {};
@@ -286,8 +305,11 @@ const Project = () => {
         <main className="flex h-screen w-full overflow-hidden">
 
 
+            {/* Resize chat and workspace horizontally. */}
+            <Group orientation="horizontal">
+            <Panel id="chat" defaultSize="25%" minSize="15%">
             {/* LEFT SECTION - CHAT */}
-            <section className="relative flex h-screen w-96 shrink-0 flex-col bg-slate-300">
+            <section className="relative flex h-full min-w-0 flex-col bg-slate-300">
 
 
                 {/* Chat Header */}
@@ -431,29 +453,44 @@ const Project = () => {
 
 
                     {/* Message Input */}
+                    {/* Chat composer: Enter sends, Shift + Enter adds a new line. */}
                     <form
                         onSubmit={handleSendMessage}
-                        className="flex w-full"
+                        className="flex w-full shrink-0 items-end gap-2 border-t border-slate-200 bg-slate-100 p-2"
                     >
-
-                        <input
-                            type="text"
-                            value={message}
-                            onChange={(e) => setMessage(e.target.value)}
-                            placeholder="Send a message or ask @ai"
-                            maxLength={4000}
-                            disabled={sending}
-                            className="min-w-0 flex-1 border-none bg-white p-2 px-4 outline-none"
-                        />
+                        <div className="min-w-0 flex-1 rounded-2xl border border-slate-200 bg-white px-3 py-1 focus-within:border-slate-400">
+                            <textarea
+                                ref={messageInput}
+                                rows={1}
+                                value={message}
+                                onChange={(e) => setMessage(e.target.value)}
+                                onKeyDown={(e) => {
+                                    if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
+                                        e.preventDefault();
+                                        e.currentTarget.form.requestSubmit();
+                                    }
+                                }}
+                                placeholder="Message or ask @ai"
+                                aria-label="Chat message"
+                                maxLength={4000}
+                                disabled={sending}
+                                className="block max-h-[120px] min-h-8 w-full resize-none overflow-y-auto bg-transparent py-1 text-sm leading-6 outline-none"
+                            />
+                        </div>
 
                         <button
                             type="submit"
+                            aria-label="Send message"
                             disabled={!message.trim() || !isConnected || sending}
-                            className="bg-slate-950 px-5 text-white cursor-pointer disabled:cursor-not-allowed disabled:opacity-50"
+                            className="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full bg-slate-950 text-white transition hover:bg-slate-700 disabled:cursor-not-allowed disabled:opacity-40"
                         >
-                            {sending ? "..." : "Send"}
+                            {sending ? "..." : (
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5" aria-hidden="true">
+                                    <path d="m22 2-7 20-4-9-9-4 20-7Z" />
+                                    <path d="M22 2 11 13" />
+                                </svg>
+                            )}
                         </button>
-
                     </form>
 
                 </div>
@@ -523,6 +560,9 @@ const Project = () => {
 
 
 
+            </Panel>
+            <Separator className="w-1 bg-slate-300 hover:bg-blue-500" />
+            <Panel id="workspace" minSize="45%">
             {/* RIGHT SECTION - PROJECT WORKSPACE */}
             <ProjectWorkspace
                 key={projectId}
@@ -539,6 +579,8 @@ const Project = () => {
             />
 
 
+            </Panel>
+            </Group>
             {/* ADD COLLABORATORS MODAL */}
             {isOwner && isModalOpen && (
 

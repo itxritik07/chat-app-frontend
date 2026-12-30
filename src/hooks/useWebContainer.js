@@ -1,6 +1,25 @@
 import { useEffect, useRef, useState } from "react";
 import { createWebContainerSession } from "../services/webcontainer.js";
 
+
+// Serve flat HTML/CSS/JS projects without installing npm packages.
+const staticServer = `
+const http = require("node:http");
+const fs = require("node:fs");
+const path = require("node:path");
+const types = { ".html": "text/html", ".css": "text/css", ".js": "application/javascript", ".mjs": "application/javascript", ".json": "application/json", ".svg": "image/svg+xml" };
+http.createServer((req, res) => {
+    try {
+        const name = decodeURIComponent(new URL(req.url, "http://localhost").pathname).slice(1) || "index.html";
+        if (!/^[a-zA-Z0-9_-][a-zA-Z0-9._-]*$/.test(name)) throw new Error("Invalid path");
+        const data = fs.readFileSync(name);
+        res.writeHead(200, { "Content-Type": types[path.extname(name)] || "application/octet-stream" });
+        res.end(data);
+    } catch { res.writeHead(404); res.end("File not found"); }
+}).listen(3000, "0.0.0.0", () => console.log("Static server running on port 3000"));
+`;
+
+
 export const useWebContainer = () => {
     const sessionRef = useRef(null);
     const [status, setStatus] = useState("idle");
@@ -18,6 +37,7 @@ export const useWebContainer = () => {
         setStatus("idle");
     };
 
+
     const runProject = async (fileTree) => {
         if (sessionRef.current) return;
 
@@ -32,17 +52,15 @@ export const useWebContainer = () => {
                 throw new Error("Cross-origin isolation is required. Check the Vite headers.");
             }
 
-            const packageFile = fileTree["package.json"]?.file?.contents;
+            const isStatic = !Object.hasOwn(fileTree, "package.json") && Object.hasOwn(fileTree, "index.html");
 
-            if (!packageFile) {
-                throw new Error("Create a package.json before running the project.");
-            }
-
-            const { scripts } = JSON.parse(packageFile);
-            const script = scripts?.start ? "start" : scripts?.dev ? "dev" : null;
-
-            if (!script) {
-                throw new Error("package.json needs a start or dev script.");
+            let script;
+            if (!isStatic) {
+                const packageFile = fileTree["package.json"]?.file?.contents;
+                if (!packageFile) throw new Error("Add index.html or package.json before running.");
+                const { scripts } = JSON.parse(packageFile);
+                script = scripts?.start ? "start" : scripts?.dev ? "dev" : null;
+                if (!script) throw new Error("package.json needs a start or dev script.");
             }
 
             setStatus("booting");
@@ -58,7 +76,7 @@ export const useWebContainer = () => {
                             setLogs(prev => (prev + chunk).slice(-30000));
                         }
                     }
-                })).catch(() => {});
+                })).catch(() => { });
             };
 
             const container = await session.ready;
@@ -67,17 +85,21 @@ export const useWebContainer = () => {
             await container.mount(fileTree);
             if (!isActive()) return;
 
-            setStatus("installing");
-            const installProcess = await container.spawn("npm", ["install"]);
-            if (!isActive()) return;
+            // Static websites do not need npm install.
+            if (!isStatic) {
+                setStatus("installing");
+                const installProcess = await container.spawn("npm", ["install"]);
+                if (!isActive()) return;
 
-            showOutput(installProcess);
+                showOutput(installProcess);
 
-            const installExitCode = await installProcess.exit;
-            if (!isActive()) return;
+                const installExitCode = await installProcess.exit;
+                if (!isActive()) return;
 
-            if (installExitCode !== 0) {
-                throw new Error("npm install failed. Check the logs.");
+                if (installExitCode !== 0) {
+                    throw new Error("npm install failed. Check the logs.");
+                }
+
             }
 
             setStatus("starting");
@@ -95,7 +117,9 @@ export const useWebContainer = () => {
                 setStatus("running");
             });
 
-            const serverProcess = await container.spawn("npm", ["run", script]);
+            const serverProcess = isStatic
+                ? await container.spawn("node", ["-e", staticServer])
+                : await container.spawn("npm", ["run", script]);
             if (!isActive()) return;
 
             showOutput(serverProcess);
@@ -138,5 +162,6 @@ export const useWebContainer = () => {
 
     const isRunning = ["booting", "installing", "starting", "running"].includes(status);
 
-    return { runProject, stopProject, status, isRunning, previewUrl, logs, error };
+    
+    return { runProject, stopProject, status, isRunning, previewUrl, logs, error, clearLogs: () => setLogs("") };
 };
