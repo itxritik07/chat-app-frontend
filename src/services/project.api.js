@@ -46,3 +46,15 @@ export const updateFileTree = async ({ projectId, fileTree }) => {
 
     return response.data;
 };
+
+// Rename project
+export const renameProject = async ({ projectId, name }) => {
+    const response = await api.put(`/api/projects/rename/${projectId}`, { name });
+    return response.data;
+};
+
+// Delete project
+export const deleteProject = async (projectId) => {
+    const response = await api.delete(`/api/projects/delete/${projectId}`);
+    return response.data;
+};

@@ -5,7 +5,9 @@ import {
     getAllProjects,
     addUsersToProject,
     getProjectById,
-    updateFileTree
+    updateFileTree,
+    renameProject,
+    deleteProject
 } from "../services/project.api.js";
 
 
@@ -136,6 +138,42 @@ export const useProject = () => {
         }
     };
 
+    // Rename project and keep the current project state in sync.
+    const handleRenameProject = async ({ projectId, name }) => {
+        setLoading(true);
+        try {
+            const data = await renameProject({ projectId, name });
+            setProjects(prev => prev.map(item => item._id === projectId
+                ? { ...item, name: data.project.name, updatedAt: data.project.updatedAt }
+                : item));
+            setProject(prev => prev?._id === projectId
+                ? { ...prev, name: data.project.name, updatedAt: data.project.updatedAt }
+                : prev);
+            return data;
+        } catch (error) {
+            console.log(`handleRenameProject error: ${error}`);
+            throw error;
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    // Remove the deleted project from the shared state.
+    const handleDeleteProject = async (projectId) => {
+        setLoading(true);
+        try {
+            const data = await deleteProject(projectId);
+            setProjects(prev => prev.filter(item => item._id !== projectId));
+            setProject(prev => prev?._id === projectId ? null : prev);
+            return data;
+        } catch (error) {
+            console.log(`handleDeleteProject error: ${error}`);
+            throw error;
+        } finally {
+            setLoading(false);
+        }
+    };
+
     return {
         projects,
         project,
@@ -145,6 +183,8 @@ export const useProject = () => {
         handleCreateProject,
         handleAddUsersToProject,
         fetchProjectById,
-        handleUpdateFileTree
+        handleUpdateFileTree,
+        handleRenameProject,
+        handleDeleteProject
     };
 };  

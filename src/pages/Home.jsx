@@ -2,12 +2,11 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router";
 import { useProject } from "../hooks/useProject.js";
 import { useAuth } from "../hooks/useAuth.js";
-import api from "../services/axios.js";
 
 const Home = () => {
     const navigate = useNavigate();
     const { user, handleLogout } = useAuth();
-    const { projects, loading, fetchProjects, handleCreateProject } = useProject();
+    const { projects, loading, fetchProjects, handleCreateProject, handleRenameProject, handleDeleteProject } = useProject();
     const [search, setSearch] = useState("");
     const [modal, setModal] = useState(null);
     const [projectName, setProjectName] = useState("");
@@ -53,11 +52,9 @@ const Home = () => {
             if (modal.type === "create") {
                 await handleCreateProject({ name: projectName.trim() });
             } else if (modal.type === "rename") {
-                await api.put(`/api/projects/rename/${modal.project._id}`, { name: projectName.trim() });
-                await fetchProjects();
+                await handleRenameProject({ projectId: modal.project._id, name: projectName.trim() });
             } else {
-                await api.delete(`/api/projects/delete/${modal.project._id}`);
-                await fetchProjects();
+                await handleDeleteProject(modal.project._id);
             }
             setModal(null);
             setProjectName("");
@@ -145,7 +142,7 @@ const Home = () => {
                         <h2 id="project-dialog-title" className="text-xl font-semibold">{modal.type === "create" ? "Create Project" : modal.type === "rename" ? "Rename Project" : "Delete Project"}</h2>
                         <form className="mt-5" onSubmit={handleSubmit}>
                             {error && <div className="alert alert-error mb-4" role="alert">{error}</div>}
-                            {modal.type === "delete" ? <p className="text-sm text-slate-300">Permanently delete <strong>{modal.project.name}</strong>? This cannot be undone.</p> : (
+                            {modal.type === "delete" ? <p className="text-sm text-slate-300">Permanently delete <strong>{modal.project.name}</strong>? All saved files and chat history will be removed. This cannot be undone.</p> : (
                                 <label className="block text-sm text-slate-300">Project name
                                     <input className="input input-bordered mt-2 w-full" value={projectName} onChange={e => setProjectName(e.target.value)} autoFocus required disabled={busy} />
                                 </label>
