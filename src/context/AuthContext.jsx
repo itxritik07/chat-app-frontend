@@ -7,25 +7,18 @@ export const AuthProvider = ({ children }) => {
     const [user, setUser] = useState(null);
     const [loading, setLoading] = useState(true);
 
-
     useEffect(() => {
-
         const getAndSetUser = async () => {
             try {
                 const data = await getMe();
-
                 setUser(data.user)
-            }
-            catch (error) {
+            } catch (error) {
                 // console.log(`getAndSetUser error: ${error}`);
-            }
-            finally {
+            } finally {
                 setLoading(false);
             }
         };
-
         getAndSetUser();
-
     }, []);
 
     return (

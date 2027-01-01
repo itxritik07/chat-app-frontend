@@ -1,4 +1,3 @@
-// Emerald Night: solid surfaces and emerald accents.
 import { useEffect, useRef } from "react";
 import { Terminal } from "@xterm/xterm";
 import { FitAddon } from "@xterm/addon-fit";
@@ -11,7 +10,7 @@ const TerminalOutput = ({ logs }) => {
 
     // Create the terminal once and fit it whenever the panel changes size.
     useEffect(() => {
-        const terminal = new Terminal({ convertEol: true, disableStdin: true, fontSize: 13, fontFamily: "JetBrains Mono, Consolas, monospace", theme: { background: "#080f14", foreground: "#e2e8f0", cursor: "#34d399", selectionBackground: "#065f46" } });
+        const terminal = new Terminal({ convertEol: true, disableStdin: true, fontSize: 13, fontFamily: "JetBrains Mono, Consolas, monospace", theme: { background: "#1f2937", foreground: "#e5e7eb", cursor: "#e5e7eb", selectionBackground: "#4b5563" } });
         const fit = new FitAddon();
         terminal.loadAddon(fit);
         terminal.open(host.current);
@@ -20,6 +19,7 @@ const TerminalOutput = ({ logs }) => {
         const observer = new ResizeObserver(resize);
         observer.observe(host.current);
         resize();
+
         return () => { observer.disconnect(); terminal.dispose(); terminalRef.current = null; previous.current = ""; };
     }, []);
 
@@ -34,4 +34,5 @@ const TerminalOutput = ({ logs }) => {
 
     return <div ref={host} className="min-h-0 min-w-0 flex-1 overflow-hidden" />;
 };
+
 export default TerminalOutput;

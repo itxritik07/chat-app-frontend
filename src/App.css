@@ -1,93 +1,80 @@
 @import "tailwindcss";
 
-@plugin "daisyui" {
-    themes: false;
+/* Global font configuration */
+@theme {
+    --font-sans: "Geist", sans-serif;
+    --font-mono: "JetBrains Mono", monospace;
 }
 
-/* One shared, solid-surface theme for all DaisyUI components. */
-@plugin "daisyui/theme" {
-    name: "emerald-night";
-    default: true;
-    prefersdark: true;
-    color-scheme: dark;
-    --color-base-100: #0d1c21;
-    --color-base-200: #0b1716;
-    --color-base-300: #29443e;
-    --color-base-content: #e2e8f0;
-    --color-primary: #047857;
-    --color-primary-content: #ffffff;
-    --color-secondary: #164e63;
-    --color-secondary-content: #ffffff;
-    --color-accent: #34d399;
-    --color-accent-content: #022c22;
-    --color-neutral: #17252a;
-    --color-neutral-content: #e2e8f0;
-    --color-info: #7dd3fc;
-    --color-info-content: #082f49;
-    --color-success: #6ee7b7;
-    --color-success-content: #022c22;
-    --color-warning: #fcd34d;
-    --color-warning-content: #422006;
-    --color-error: #fca5a5;
-    --color-error-content: #450a0a;
-    --radius-selector: .375rem;
-    --radius-field: .375rem;
-    --radius-box: .625rem;
-    --size-selector: .25rem;
-    --size-field: .25rem;
-    --border: 1px;
-    --depth: 0;
-    --noise: 0;
-}
-
-
-/* Emerald Night — solid surfaces, no glass effects. */
+/* Global background and typography */
 body {
-    @apply min-h-screen bg-linear-to-br from-slate-950 via-emerald-950 to-teal-950 text-white antialiased;
-    color-scheme: dark;
+    @apply min-h-screen bg-gray-50 text-gray-900 antialiased font-sans;
+
+    color-scheme: light;
 }
 
+/* Code typography */
+code,
+pre,
+kbd,
+samp {
+    @apply font-mono;
+}
+
+/* Minimal scrollbar */
 * {
     scrollbar-width: thin;
-    scrollbar-color: #334155 #020617;
+    scrollbar-color: #d1d5db transparent;
 }
 
+/* Text selection */
 ::selection {
-    background: #065f46;
-    color: #f1f5f9;
+    background: #d1d5db;
+    color: #111827;
 }
 
+/* Button cursor */
 button:not(:disabled) {
     cursor: pointer;
 }
 
-button:focus-visible,
-input:focus-visible,
-textarea:focus-visible {
-    outline: 2px solid #34d399;
-    outline-offset: 2px;
-}
-
-input::placeholder,
+/* Input placeholders */
+/* input::placeholder,
 textarea::placeholder {
-    color: #94a3b8;
+    color: #9ca3af;
+} */
+
+/* Native controls: clear keyboard focus without DaisyUI. */
+button:disabled {
+    cursor: not-allowed;
 }
 
-/* Markdown responses retain readable spacing and scrollable code. */
+:where(button, input, select, textarea):focus-visible {
+    /* outline: 2px solid #6b7280; */
+    /* outline-offset: 2px; */
+}
+
+/* The chat composer uses its outer border for focus. */
+.chat-message-input:focus,
+.chat-message-input:focus-visible,
+.chatapp-code-editor textarea:focus,
+.chatapp-code-editor textarea:focus-visible {
+    outline: none;
+    box-shadow: none;
+}
+
+/* AI Markdown — readable prose and dark syntax-highlighted code. */
 .chatapp-markdown {
     overflow-wrap: anywhere;
 }
 
-.chatapp-markdown p+p {
-    margin-top: .75rem;
+.chatapp-markdown>*+* {
+    margin-top: 0.65rem;
 }
 
-.chatapp-markdown pre {
-    overflow-x: auto;
-    padding: .75rem;
-    background: #101c1b;
-    border-radius: .375rem;
-    margin-block: .75rem;
+.chatapp-markdown :is(h1, h2, h3, h4) {
+    font-weight: 600;
+    line-height: 1.4;
 }
 
 .chatapp-markdown ul {
@@ -101,40 +88,287 @@ textarea::placeholder {
 }
 
 .chatapp-markdown a {
-    color: #6ee7b7;
     text-decoration: underline;
-}
-
-.chatapp-markdown h1,
-.chatapp-markdown h2,
-.chatapp-markdown h3 {
-    color: #a7f3d0;
-    font-weight: 600;
-    margin-block: .75rem .375rem;
-}
-
-/* Local fonts with safe fallbacks; no external font requests. */
-body {
-    font-family: Inter, system-ui, sans-serif;
-}
-
-.btn {
-    transition: background-color 150ms, border-color 150ms;
-}
-
-.btn-outline {
-    border-color: #29443e;
-}
-
-.input,
-.textarea {
-    background: #071115;
-    border-color: #29443e;
+    text-underline-offset: 2px;
 }
 
 .chatapp-markdown :not(pre)>code {
-    background: #17382e;
-    color: #a7f3d0;
-    padding: .1em .3em;
-    border-radius: .25rem;
+    background: #e5e7eb;
+    border-radius: 4px;
+    padding: 0.1rem 0.25rem;
+    font-size: 0.85em;
+}
+
+.chatapp-markdown pre {
+    max-width: 100%;
+    overflow-x: auto;
+    background: #2e3440;
+    color: #eceff4;
+    border-radius: 6px;
+    padding: 0.75rem;
+    font: 12px/1.6 "JetBrains Mono", Consolas, monospace;
+    white-space: pre;
+}
+
+.chatapp-markdown pre code {
+    background: transparent;
+    padding: 0;
+    font: inherit;
+}
+
+.chatapp-markdown blockquote {
+    border-left: 3px solid #d1d5db;
+    padding-left: 0.75rem;
+    color: #4b5563;
+}
+
+.chatapp-markdown :is(th, td) {
+    border: 1px solid #d1d5db;
+    padding: 0.25rem 0.5rem;
+}
+
+/* ========================================
+   Animated Checkbox
+======================================== */
+
+.animated-checkbox {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.animated-checkbox svg {
+    position: relative;
+    fill: none;
+    stroke: #9ca3af;
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transition: stroke 0.2s ease;
+}
+
+/* Checkbox outline */
+.animated-checkbox .checkbox-outline {
+    stroke-dasharray: 60;
+    stroke-dashoffset: 0;
+    transition: stroke-dashoffset 0.3s linear;
+}
+
+/* Hidden checkmark */
+.animated-checkbox .checkbox-tick {
+    stroke-dasharray: 22;
+    stroke-dashoffset: 22;
+    transition: stroke-dashoffset 0.2s linear;
+}
+
+/* Hover effect */
+.animated-checkbox:hover input:not(:disabled) + svg {
+    stroke: #171717;
+}
+
+/* Checked state */
+.animated-checkbox input:checked + svg {
+    stroke: #171717;
+}
+
+/* Hide outline when checked */
+.animated-checkbox input:checked + svg .checkbox-outline {
+    stroke-dashoffset: 60;
+    opacity: 0;
+}
+
+/* Draw checkmark */
+.animated-checkbox input:checked + svg .checkbox-tick {
+    stroke-dashoffset: 0;
+    transition-delay: 0.15s;
+}
+
+/* Partially selected state */
+.animated-checkbox .checkbox-mixed {
+    opacity: 0;
+}
+
+.animated-checkbox input:indeterminate + svg {
+    stroke: #171717;
+}
+
+.animated-checkbox input:indeterminate + svg .checkbox-mixed {
+    opacity: 1;
+}
+
+/* Keyboard accessibility */
+.animated-checkbox input:focus-visible + svg {
+    outline: 2px solid #737373;
+    outline-offset: 4px;
+    border-radius: 3px;
+}
+
+
+/* ========================================
+   Animated Delete Button
+======================================== */
+
+/* Bin lid animation */
+.animated-delete .bin-top {
+    transform-origin: right center;
+    transition: transform 0.3s ease;
+}
+
+.animated-delete:not(:disabled):hover .bin-top {
+    transform: rotate(45deg);
+}
+
+/* Garbage animation */
+.animated-delete:not(:disabled):hover .bin-garbage {
+    animation: throw-garbage 0.4s linear;
+}
+
+@keyframes throw-garbage {
+    0% {
+        transform: translate(-200%, -250%) rotate(-30deg);
+        opacity: 0;
+    }
+
+    40% {
+        opacity: 1;
+    }
+
+    100% {
+        transform: translate(0, 30%) rotate(0deg);
+        opacity: 0;
+    }
+}
+
+/* Respect reduced motion preferences */
+@media (prefers-reduced-motion: reduce) {
+    .animated-checkbox *,
+    .animated-delete,
+    .animated-delete * {
+        animation: none !important;
+        transition: none !important;
+    }
+}
+
+/* Developer doodles chat background */
+
+.chat-background {
+    background-color: #f7f8fa;
+    background-image: url("./assets/chat-pattern.svg");
+    background-repeat: repeat;
+    background-size: 180px 180px;
+    background-position: center;
+}
+
+/* =========================================
+   Global Scrollbar — Minimal Slim
+========================================= */
+
+::-webkit-scrollbar {
+    width: 5px;
+    height: 5px;
+}
+
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #b0b0b0;
+    border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: #858585;
+}
+
+::-webkit-scrollbar-thumb:active {
+    background: #525252;
+}
+
+::-webkit-scrollbar-corner {
+    background: transparent;
+}
+
+
+/* =========================================
+   Code Editor & Terminal — Nord Scrollbar
+========================================= */
+
+.nord-scrollbar::-webkit-scrollbar,
+.nord-scrollbar ::-webkit-scrollbar {
+    width: 7px;
+    height: 7px;
+}
+
+.nord-scrollbar::-webkit-scrollbar-track,
+.nord-scrollbar ::-webkit-scrollbar-track {
+    background: #2e3440;
+}
+
+.nord-scrollbar::-webkit-scrollbar-thumb,
+.nord-scrollbar ::-webkit-scrollbar-thumb {
+    background: #616e88;
+    border-radius: 6px;
+}
+
+.nord-scrollbar::-webkit-scrollbar-thumb:hover,
+.nord-scrollbar ::-webkit-scrollbar-thumb:hover {
+    background: #7b88a1;
+}
+
+.nord-scrollbar::-webkit-scrollbar-thumb:active,
+.nord-scrollbar ::-webkit-scrollbar-thumb:active {
+    background: #8f9bb3;
+}
+
+.nord-scrollbar::-webkit-scrollbar-corner,
+.nord-scrollbar ::-webkit-scrollbar-corner {
+    background: #2e3440;
+}
+
+
+/* =========================================
+   Firefox Scrollbar Support
+========================================= */
+
+/* @supports not selector(::-webkit-scrollbar) {
+    * {
+        scrollbar-width: thin;
+        scrollbar-color: #b0b0b0 transparent;
+    }
+
+    .nord-scrollbar,
+    .nord-scrollbar * {
+        scrollbar-width: thin;
+        scrollbar-color: #616e88 #2e3440;
+    }
+} */
+
+/* Xterm terminal — Nord scrollbar */
+
+.nord-scrollbar .xterm-viewport {
+    scrollbar-width: thin;
+    scrollbar-color: #616e88 #1f2937;
+}
+
+.nord-scrollbar .xterm-viewport::-webkit-scrollbar {
+    width: 7px;
+}
+
+.nord-scrollbar .xterm-viewport::-webkit-scrollbar-track {
+    background: #1f2937;
+}
+
+.nord-scrollbar .xterm-viewport::-webkit-scrollbar-thumb {
+    background: #616e88;
+    border-radius: 6px;
+}
+
+.nord-scrollbar .xterm-viewport::-webkit-scrollbar-thumb:hover {
+    background: #7b88a1;
 }

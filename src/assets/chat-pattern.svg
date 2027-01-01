@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+    width="180"
+    height="180"
+    viewBox="0 0 180 180">
+
+    <g fill="none"
+        stroke="#c5c9cf"
+        stroke-width="1.2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        opacity="0.65">
+
+        <!-- Code brackets -->
+        <g transform="translate(22 22) rotate(-15)">
+            <path d="M0 0l-7 7 7 7M15 0l7 7-7 7M11 -4L4 18"/>
+        </g>
+
+        <!-- Terminal -->
+        <g transform="translate(105 15) rotate(12)">
+            <rect width="29" height="23" rx="4"/>
+            <path d="M5 6l6 5-6 5M15 16h8"/>
+        </g>
+
+        <!-- Folder -->
+        <g transform="translate(62 72) rotate(-12)">
+            <path d="M0 5h10l4 4h18v20H0Z"/>
+        </g>
+
+        <!-- Chat bubble -->
+        <g transform="translate(139 78) rotate(15)">
+            <path d="M0 0h22v17H9l-6 5v-5H0Z"/>
+            <path d="M5 6h12M5 11h8"/>
+        </g>
+
+        <!-- Curly braces -->
+        <g transform="translate(20 125) rotate(-12)">
+            <path d="M7 0C0 0 4 10-2 10C4 10 0 20 7 20"/>
+            <path d="M15 0C22 0 18 10 24 10C18 10 22 20 15 20"/>
+        </g>
+
+        <!-- Browser window -->
+        <g transform="translate(111 137) rotate(15)">
+            <rect width="26" height="19" rx="3"/>
+            <path d="M0 5h26M5 2.5h1M9 2.5h1"/>
+        </g>
+
+        <!-- Decorative crosses -->
+        <path d="M80 32v8M76 36h8"/>
+        <path d="M159 142v8M155 146h8"/>
+
+        <!-- Decorative diamond -->
+        <path d="M69 151l5-5 5 5-5 5Z"/>
+
+        <!-- Small dots -->
+        <circle cx="19" cy="79" r="2"/>
+        <circle cx="155" cy="48" r="2"/>
+
+    </g>
+
+</svg>

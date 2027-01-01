@@ -46,7 +46,6 @@ export const useWebContainer = () => {
         setPreviewUrl("");
 
         let session;
-
         try {
             if (!window.crossOriginIsolated) {
                 throw new Error("Cross-origin isolation is required. Check the Vite headers.");
@@ -117,9 +116,7 @@ export const useWebContainer = () => {
                 setStatus("running");
             });
 
-            const serverProcess = isStatic
-                ? await container.spawn("node", ["-e", staticServer])
-                : await container.spawn("npm", ["run", script]);
+            const serverProcess = isStatic ? await container.spawn("node", ["-e", staticServer]) : await container.spawn("npm", ["run", script]);
             if (!isActive()) return;
 
             showOutput(serverProcess);
@@ -152,6 +149,7 @@ export const useWebContainer = () => {
         }
     };
 
+    
     useEffect(() => {
         return () => {
             const session = sessionRef.current;
@@ -162,6 +160,5 @@ export const useWebContainer = () => {
 
     const isRunning = ["booting", "installing", "starting", "running"].includes(status);
 
-    
     return { runProject, stopProject, status, isRunning, previewUrl, logs, error, clearLogs: () => setLogs("") };
 };
