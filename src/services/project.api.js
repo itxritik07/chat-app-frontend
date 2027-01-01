@@ -5,18 +5,14 @@ export const createProject = async ({ name }) => {
     const response = await api.post("/api/projects/create", {
         name
     });
-
     return response.data;
 };
-
 
 // Get all projects
 export const getAllProjects = async () => {
     const response = await api.get("/api/projects/all");
-
     return response.data;
 };
-
 
 // Add users to project
 export const addUsersToProject = async ({ projectId, users }) => {
@@ -24,18 +20,14 @@ export const addUsersToProject = async ({ projectId, users }) => {
         projectId,
         users
     });
-
     return response.data;
 };
-
 
 // Get project by ID
 export const getProjectById = async (projectId) => {
     const response = await api.get(`/api/projects/get-project/${projectId}`);
-
     return response.data;
 };
-
 
 // Update file tree
 export const updateFileTree = async ({ projectId, fileTree }) => {
@@ -43,7 +35,6 @@ export const updateFileTree = async ({ projectId, fileTree }) => {
         projectId,
         fileTree
     });
-
     return response.data;
 };
 

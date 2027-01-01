@@ -9,11 +9,9 @@ const headers = {
 
 export default defineConfig({
   plugins: [react(), tailwindcss()],
-
   server: {
     headers
   },
-
   preview: {
     headers
   }
